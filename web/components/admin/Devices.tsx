@@ -16,6 +16,7 @@ import { SilenceCloseSettings } from './SilenceCloseSettings';
 import { AdvancedAudioBuffer } from './AdvancedAudioBuffer';
 import { RecognitionTester } from './RecognitionTester';
 import { CollapsibleSection } from './shared';
+import { isHidden } from '../../../shared/fork';
 import { Button } from '../ui/button';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '../ui/card';
 
@@ -35,18 +36,20 @@ export function Devices({
     return (
       <div className="space-y-5">
         <Camera state={state} status={status} run={run} />
-        <Card>
-          <CardHeader>
-            <CardTitle>Exigence de la reconnaissance</CardTitle>
-            <CardDescription>
-              La ressemblance que Cornelius demande avant de reconnaître une personne.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-5">
-            <RecognitionSettings status={status} run={run} />
-            <LiveTest state={state} status={status} />
-          </CardContent>
-        </Card>
+        {!isHidden('face-recognition') && (
+          <Card>
+            <CardHeader>
+              <CardTitle>Exigence de la reconnaissance</CardTitle>
+              <CardDescription>
+                La ressemblance que Cornelius demande avant de reconnaître une personne.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-5">
+              <RecognitionSettings status={status} run={run} />
+              <LiveTest state={state} status={status} />
+            </CardContent>
+          </Card>
+        )}
         <EngagementSettings status={status} run={run} />
       </div>
     );

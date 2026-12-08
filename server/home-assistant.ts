@@ -17,6 +17,7 @@ import type { DiagnosticLog } from './logs.js';
 import { HomeAssistantRepository, type HomeAssistantConfig } from './home-assistant-store.js';
 import {
   HOME_ASSISTANT_CUT,
+  HOME_ASSISTANT_UNREACHABLE,
   HomeAssistantError,
   HomeAssistantSocket,
   record,
@@ -345,6 +346,8 @@ export class HomeAssistant {
   /** Nouveaux appareils déjà notés au journal depuis le démarrage : une ligne chacun. */
   private announced = new Set<string>();
   onAliasesChanged?: () => void;
+  /** Fork : un état reçu de Home Assistant (panneau « Maison » du miroir, home-panel.ts). */
+  onStateChanged?: (entity: HomeAssistantEntity) => void;
   constructor(
     private readonly repository: HomeAssistantRepository,
     private readonly http: AddonHttpClient,
@@ -359,6 +362,31 @@ export class HomeAssistant {
   }
   start() {
     if (this.config.url && this.config.token) void this.reconnect();
+  }
+  /** Fork : dernier état connu d’une entité, ou null (panneau « Maison » du miroir). */
+  entityState(id: string): HomeAssistantEntity | null {
+    return this.entities.get(id) ?? null;
+  }
+  /** Fork : connexion établie avec Home Assistant. */
+  isConnected(): boolean {
+    return this.connected && !!this.socket;
+  }
+  /**
+   * Fork : historique des entités depuis `start`, au format compact de Home Assistant
+   * (`{ "sensor.x": [{ s: "21.5", lu: 1700000000.1 }, …] }`). Rejeté hors connexion.
+   */
+  async history(entityIds: string[], start: Date): Promise<unknown> {
+    const socket = this.socket;
+    if (!socket || !this.connected)
+      throw new HomeAssistantError('unreachable', HOME_ASSISTANT_UNREACHABLE);
+    return socket.request('history/history_during_period', {
+      start_time: start.toISOString(),
+      entity_ids: entityIds,
+      include_start_time_state: true,
+      significant_changes_only: false,
+      minimal_response: true,
+      no_attributes: true,
+    });
   }
   view(): HomeAssistantView {
     return {
@@ -463,6 +491,7 @@ export class HomeAssistant {
         Date.parse(entity.observedAt) >= Date.parse(previous.observedAt)
       ) {
         this.entities.set(entity.id, { ...entity, aliases: previous?.aliases ?? [] });
+        this.onStateChanged?.(entity);
         if (!previous && this.socket) void this.refreshAlias(this.socket, entity.id);
         if (!previous) this.announceNewEntities();
       }

@@ -53,6 +53,8 @@ import {
   DropdownMenuTrigger,
 } from './ui/dropdown-menu';
 import { openMirrorWindow } from '../mirror-window';
+import { isHidden } from '../../shared/fork';
+import { HomePanelSettings } from './admin/HomePanelSettings';
 import './Admin.css';
 
 // Six groupes, dans l’ordre où l’on s’en sert : installer, régler la conversation, les personnes,
@@ -94,8 +96,10 @@ const sections = [
   {
     id: 'profiles',
     group: 'Les personnes',
-    label: 'Le foyer et les visages',
-    description: 'Les personnes que Cornelius connaît, et le visage de chacune.',
+    label: isHidden('face-recognition') ? 'Le foyer' : 'Le foyer et les visages',
+    description: isHidden('face-recognition')
+      ? 'Les personnes que Cornelius connaît.'
+      : 'Les personnes que Cornelius connaît, et le visage de chacune.',
   },
   {
     id: 'memory',
@@ -131,15 +135,15 @@ const sections = [
   {
     id: 'camera',
     group: 'Le miroir',
-    label: 'Caméra et reconnaissance',
+    label: isHidden('face-recognition') ? 'Caméra' : 'Caméra et reconnaissance',
     description: 'La caméra du miroir, la reconnaissance des visages et le regard.',
   },
   {
     id: 'screensaver',
     group: 'Le miroir',
-    label: 'Orbe et écran de veille',
+    label: 'Affichage du miroir',
     description:
-      'La taille de l’orbe, et les images affichées quand personne n’est devant le miroir.',
+      'Le panneau Maison, la taille de l’orbe, et les images affichées quand personne n’est devant le miroir.',
   },
   {
     id: 'satellites',
@@ -161,8 +165,10 @@ const sections = [
   },
 ] as const;
 type Section = (typeof sections)[number]['id'];
+/** Rubriques affichées : celles des fonctions masquées de ce fork (shared/fork.ts) en sont retirées. */
+const visibleSections = sections.filter((item) => !isHidden(item.id));
 type ModuleView = 'information' | 'commands';
-const groups = [...new Set(sections.map((item) => item.group))];
+const groups = [...new Set(visibleSections.map((item) => item.group))];
 // Rubriques de lecture seule : hors connexion, leurs filtres, leur recherche et leur export
 // restent utilisables. Ailleurs, les réglages sont grisés tant que le serveur ne répond pas.
 const readingSections: ReadonlySet<Section> = new Set(['diagnostic', 'logs']);
@@ -172,7 +178,7 @@ const readingSections: ReadonlySet<Section> = new Set(['diagnostic', 'logs']);
 // l’arrivée attend l’état du miroir (voir landing).
 function readLocation(): { section: Section; moduleView: ModuleView; known: boolean } {
   const [id, view] = decodeURIComponent(location.hash.slice(1)).split('/');
-  const match = sections.find((item) => item.id === id)?.id;
+  const match = visibleSections.find((item) => item.id === id)?.id;
   const section = match ?? 'start';
   return {
     known: !!match,
@@ -362,7 +368,7 @@ export function Admin({
     showTop();
   };
   const goTo = (id: string) => {
-    const target = sections.find((item) => item.id === id);
+    const target = visibleSections.find((item) => item.id === id);
     if (target) go(target.id);
   };
 
@@ -439,7 +445,7 @@ export function Admin({
                   <Fragment key={group}>
                     {index > 0 && <DropdownMenuSeparator />}
                     <DropdownMenuLabel className="admin-eyebrow">{group}</DropdownMenuLabel>
-                    {sections
+                    {visibleSections
                       .filter((item) => item.group === group)
                       .map((item) => (
                         <DropdownMenuItem
@@ -466,7 +472,7 @@ export function Admin({
             {groups.map((group) => (
               <div className="admin-nav-group" key={group}>
                 <p className="admin-eyebrow">{group}</p>
-                {sections
+                {visibleSections
                   .filter((item) => item.group === group)
                   .map((item) => (
                     <button
@@ -642,12 +648,14 @@ export function Admin({
                           go('personality');
                         }}
                       />
-                      <FaceEnrollment
-                        state={state}
-                        status={devices}
-                        run={run}
-                        onOpenCamera={() => go('camera')}
-                      />
+                      {!isHidden('face-recognition') && (
+                        <FaceEnrollment
+                          state={state}
+                          status={devices}
+                          run={run}
+                          onOpenCamera={() => go('camera')}
+                        />
+                      )}
                     </div>
                   )}
                   {section === 'personality' && (
@@ -657,6 +665,7 @@ export function Admin({
                       run={run}
                     />
                   )}
+                  {section === 'screensaver' && <HomePanelSettings run={run} />}
                   {section === 'screensaver' && <OrbScaleSettings state={state} run={run} />}
                   {section === 'screensaver' && <ScreensaverSettings state={state} run={run} />}
                   {section === 'modules' && (
@@ -670,8 +679,12 @@ export function Admin({
                   {section === 'satellites' && (
                     <Satellites profiles={state.profiles} network={devices?.network} run={run} />
                   )}
-                  {section === 'memory' && <Memory profiles={state.profiles} run={run} />}
-                  {section === 'agents' && <Agents profiles={state.profiles} run={run} />}
+                  {section === 'memory' && !isHidden('memory') && (
+                    <Memory profiles={state.profiles} run={run} />
+                  )}
+                  {section === 'agents' && !isHidden('agents') && (
+                    <Agents profiles={state.profiles} run={run} />
+                  )}
                   {section === 'catalogue' && <ModuleStore run={run} />}
                   {section === 'diagnostic' && <CoreUpdateCard run={run} />}
                   {section === 'diagnostic' && <RestartServerCard run={run} />}

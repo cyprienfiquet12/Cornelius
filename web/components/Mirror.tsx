@@ -11,6 +11,7 @@ import { rowKind } from './fit';
 import { AlarmRinging } from './AlarmRinging';
 import { AlarmBand } from './AlarmBand';
 import { NowPlaying } from './NowPlaying';
+import { HomePanel } from './HomePanel';
 import { usePlayer } from '../audio/player';
 import { Screensaver, type ScreensaverScene } from './Screensaver';
 import { screensaverWoken } from './screensaver-wake';
@@ -473,6 +474,10 @@ export function Mirror({ connection }: { connection: MirrorConnection }) {
               </div>
             ))}
           </section>
+        )}
+        {/* Fork : courbes et états Home Assistant, à la place des cartes complémentaires. */}
+        {fresh && state?.homePanel && secondaryCards.length === 0 && (
+          <HomePanel panel={state.homePanel} />
         )}
         <div className="mirror-footer">
           <BrowserCamera config={connection.cameraConfig} active={fresh && !interrupted} />

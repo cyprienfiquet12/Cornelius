@@ -1,0 +1,178 @@
+/*
+ * Fork : panneau « Maison » du miroir (HomePanel.tsx).
+ * Paysage : colonne de droite, au milieu de l’écran, à côté de l’orbe. Portrait : sous l’orbe.
+ * Même typographie que les informations permanentes : du texte sur le reflet, sans surface.
+ */
+.mirror-home {
+  --home-scale: max(1px, calc(clamp(1px, calc(100vmin / 760), 3px) * 0.75));
+  position: relative;
+  z-index: 1;
+  grid-area: side;
+  /* La rangée du milieu fixe la hauteur : le panneau n’empiète ni sur le haut ni sur le bas. */
+  align-self: center;
+  max-height: 100%;
+  overflow: hidden;
+  justify-self: end;
+  width: min(100%, calc(340 * var(--home-scale)));
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: calc(18 * var(--home-scale));
+  font-size: calc(14 * var(--home-scale));
+  white-space: normal;
+  pointer-events: none;
+  transition: opacity 0.8s ease;
+}
+.mirror-page:is(
+    [data-screensaver='entering'],
+    [data-screensaver='on'],
+    [data-screensaver='leaving']
+  )
+  .mirror-home {
+  opacity: 0;
+}
+
+.home-charts {
+  display: flex;
+  flex-direction: column;
+  gap: calc(14 * var(--home-scale));
+}
+.home-chart-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: calc(12 * var(--home-scale));
+}
+.home-chart {
+  --home-tone: #a0c8ad;
+  min-width: 0;
+}
+.home-chart[data-tone='temperature'] {
+  --home-tone: #e0c28c;
+}
+.home-chart[data-tone='humidity'] {
+  --home-tone: #8cc4e0;
+}
+.home-chart[data-tone='air'] {
+  --home-tone: #b9a6e6;
+}
+.home-chart[data-tone='power'] {
+  --home-tone: #e6a08c;
+}
+.mirror-page .home-heading {
+  min-width: 0;
+  overflow: hidden;
+  font-size: calc(12 * var(--home-scale));
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: 0.12em;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: #b7c7bc;
+}
+.mirror-page .home-chart-value {
+  flex: 0 0 auto;
+  font-size: calc(26 * var(--home-scale));
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  color: #f0e2c4;
+}
+.home-chart-graph {
+  display: block;
+  width: 100%;
+  height: calc(40 * var(--home-scale));
+  margin-top: calc(4 * var(--home-scale));
+  color: var(--home-tone);
+  overflow: visible;
+}
+.mirror-page .home-chart-range {
+  display: flex;
+  justify-content: space-between;
+  margin-top: calc(2 * var(--home-scale));
+  font-size: calc(12 * var(--home-scale));
+  font-variant-numeric: tabular-nums;
+  color: #8a9e91;
+}
+.mirror-page .home-chart-empty {
+  margin-top: calc(6 * var(--home-scale));
+  font-size: calc(12 * var(--home-scale));
+  color: #8a9e91;
+}
+
+.home-tiles {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: calc(6 * var(--home-scale));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.home-tile {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: calc(10 * var(--home-scale));
+  font-size: calc(15 * var(--home-scale));
+  color: #bfccc3;
+}
+.home-tile-dot {
+  width: calc(8 * var(--home-scale));
+  height: calc(8 * var(--home-scale));
+  border-radius: 50%;
+  border: 1px solid #54675b;
+  align-self: center;
+}
+.home-tile[data-active] .home-tile-dot {
+  border-color: #e0c28c;
+  background: #e0c28c;
+  box-shadow: 0 0 calc(8 * var(--home-scale)) rgb(224 194 140 / 0.6);
+}
+.home-tile-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.home-tile-state {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  color: #edf1ec;
+}
+.home-tile[data-active] .home-tile-state {
+  color: #e0c28c;
+}
+.home-tile[data-unavailable] {
+  opacity: 0.55;
+}
+.mirror-page .home-status {
+  font-size: calc(12 * var(--home-scale));
+  color: var(--mirror-amber);
+}
+
+/* Portrait : sous l’orbe, courbes sur deux colonnes, pastilles sur deux colonnes. */
+@media (orientation: portrait) {
+  .mirror-home {
+    grid-area: auto;
+    align-self: stretch;
+    justify-self: stretch;
+    width: 100%;
+  }
+  /* Une carte de conversation passe avant : le panneau revient quand elle s’efface. */
+  .mirror-stack:has(.mirror-card-rail) .mirror-home {
+    display: none;
+  }
+  .home-charts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: calc(16 * var(--home-scale)) calc(28 * var(--home-scale));
+  }
+  .home-charts[data-count='1'] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .home-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: calc(28 * var(--home-scale));
+  }
+}

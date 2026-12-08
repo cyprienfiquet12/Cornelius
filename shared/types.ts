@@ -1,3 +1,4 @@
+import type { HomePanelView } from './home-panel.js';
 import type { VoiceProvider } from './voice-provider.js';
 import type { CameraMode } from './camera.js';
 import type { CardSettings } from './cards.js';
@@ -172,6 +173,8 @@ export interface MirrorState {
   alarms?: AlarmsMirrorState;
   /** Ce qui joue sur le miroir (radio, podcast d’un module) ; absent des anciens serveurs. */
   player?: PlayerMirrorState | null;
+  /** Fork : panneau « Maison » (courbes et états Home Assistant) ; absent : rien. */
+  homePanel?: HomePanelView | null;
   voice: VoiceActivity;
   /** Recherche web hébergée en cours pour la conversation Live active. */
   webSearchActive?: boolean;

@@ -1,3 +1,4 @@
+import type { HomePanelSettings } from '../shared/home-panel';
 import type { VoiceUsageView } from '../shared/voice-usage';
 import type { GooglePhotosSettings, GooglePhotosView } from '../shared/google-photos';
 import type { CustomProviderSettings, CustomProviderView } from '../shared/custom-provider';
@@ -178,6 +179,13 @@ export const api = {
         '/approval',
       { requestId, choice },
     ),
+  // Fork : panneau « Maison » du miroir.
+  homePanel: () => request<HomePanelSettings>('/api/admin/home-panel'),
+  saveHomePanel: (settings: HomePanelSettings) =>
+    request<HomePanelSettings>('/api/admin/home-panel', {
+      method: 'PUT',
+      body: JSON.stringify(settings),
+    }),
   homeAssistant: () => request<HomeAssistantView>('/api/admin/home-assistant'),
   connectHomeAssistant: (input: { url: string; token?: string; revision: number }) =>
     request<HomeAssistantView>('/api/admin/home-assistant', {

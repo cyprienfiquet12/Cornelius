@@ -57,6 +57,7 @@ import {
   spokenPhrase,
 } from './format';
 import { Button } from '../ui/button';
+import { isHidden } from '../../../shared/fork';
 import { Badge } from '../ui/badge';
 import { Alert, AlertDescription } from '../ui/alert';
 
@@ -253,12 +254,14 @@ export function Addons({
   type Entry =
     | { id: string; group: GroupId; builtIn: (typeof builtIns)[number]; definition: null }
     | { id: string; group: GroupId; builtIn: null; definition: AddonDefinitionView };
-  const definitions = [...catalog.definitions].sort(
-    (a, b) =>
-      (dailyOrder.indexOf(a.id) + 1 || dailyOrder.length + 1) -
-        (dailyOrder.indexOf(b.id) + 1 || dailyOrder.length + 1) ||
-      moduleDisplay(a).name.localeCompare(moduleDisplay(b).name, 'fr'),
-  );
+  const definitions = [...catalog.definitions]
+    .filter((definition) => !isHidden(definition.id))
+    .sort(
+      (a, b) =>
+        (dailyOrder.indexOf(a.id) + 1 || dailyOrder.length + 1) -
+          (dailyOrder.indexOf(b.id) + 1 || dailyOrder.length + 1) ||
+        moduleDisplay(a).name.localeCompare(moduleDisplay(b).name, 'fr'),
+    );
   const moduleEntry = (definition: AddonDefinitionView): Entry => ({
     id: definition.id,
     group: moduleDisplay(definition).group,
@@ -271,6 +274,8 @@ export function Addons({
     // Raspberry Pi : la vision locale n’existe pas, son module n’est pas proposé.
     ...builtIns
       .filter((entry) => entry.id !== 'vision' || !status?.machine?.small)
+      // Fonctions masquées de ce fork (shared/fork.ts).
+      .filter((entry) => !isHidden(entry.id))
       .map((entry): Entry => ({
         id: entry.id,
         group: entry.group,

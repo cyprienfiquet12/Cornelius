@@ -1,4 +1,5 @@
 import { GooglePhotosSettings } from './GooglePhotosSettings';
+import { isHidden } from '../../../shared/fork';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Check, Download, ImagePlus, Trash2 } from 'lucide-react';
 import {
@@ -320,7 +321,7 @@ export function ScreensaverSettings({ state, run }: { state: MirrorState; run: R
           </p>
         </CardContent>
       </Card>
-      <GooglePhotosSettings run={run} onSourceChange={setSource} />
+      {!isHidden('google-photos') && <GooglePhotosSettings run={run} onSourceChange={setSource} />}
       <ScreensaverImages run={run} fallback={source === 'google-photos'} />
     </div>
   );

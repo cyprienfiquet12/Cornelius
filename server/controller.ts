@@ -185,6 +185,11 @@ export class SessionController {
   setAlarmsProjection(project: (state: MirrorState) => MirrorState['alarms']): void {
     this.alarmsProjection = project;
   }
+  private homePanelProjection: (() => MirrorState['homePanel']) | null = null;
+  /** Fork : panneau « Maison » du miroir (home-panel.ts). */
+  setHomePanelProjection(project: () => MirrorState['homePanel']): void {
+    this.homePanelProjection = project;
+  }
   private playerProjection: (() => MirrorState['player']) | null = null;
   /** Ce qui joue sur le miroir, diffusé avec l’état (lecteur audio des modules). */
   setPlayerProjection(project: () => MirrorState['player']): void {
@@ -572,6 +577,7 @@ export class SessionController {
     const alarms = this.alarmsProjection?.(state);
     if (alarms) state.alarms = alarms;
     if (this.playerProjection) state.player = this.playerProjection() ?? null;
+    if (this.homePanelProjection) state.homePanel = this.homePanelProjection() ?? null;
     return structuredClone({
       schemaVersion: 1,
       type: 'state',

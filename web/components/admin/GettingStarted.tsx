@@ -1,3 +1,4 @@
+import { isHidden } from '../../../shared/fork';
 import {
   ArrowRight,
   CircleCheck,
@@ -51,7 +52,7 @@ export function remainingSteps(items: readonly ReadinessItem[]): number {
 }
 
 export function GettingStarted({
-  items,
+  items: allItems,
   perceptionDiagnostic,
   lanUrl,
   openaiBlocked,
@@ -70,6 +71,10 @@ export function GettingStarted({
   onActivateMirror: () => void;
   onAllowOpenAI: () => void;
 }) {
+  // Visages masqués dans ce fork : l’étape facultative « Enregistrer un visage » n’est pas montrée.
+  const items = allItems.filter(
+    (item) => !(item.id === 'faces' && item.status === 'optional' && isHidden('face-recognition')),
+  );
   const complete = readinessComplete(items);
   const todo = items.filter((item) => item.status === 'todo').length;
   const blocked = items.filter((item) => item.status === 'blocked').length;

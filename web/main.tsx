@@ -3,6 +3,8 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { App } from './App';
 import './styles.css';
+// Fork : panneau « Maison » du miroir.
+import './components/HomePanel.css';
 
 window.addEventListener('error', (event) =>
   reportDiagnostic(

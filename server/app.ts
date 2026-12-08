@@ -33,6 +33,7 @@ import { DiagnosticLog } from './logs.js';
 import { MemoryRepository } from './memory-store.js';
 import { PersonalMemory, type MemoryExtractor } from './memory.js';
 import { createMemoryExtractor } from './memory-extractor.js';
+import type { HiddenFeature } from '../shared/fork.js';
 import { registerMemory } from './memory-api.js';
 import { PersonalDataEraser } from './backups.js';
 import { randomBytes } from 'node:crypto';
@@ -106,6 +107,7 @@ import { MAIL_PASSWORD_SECRET } from '../shared/mail.js';
 import { HomeAssistant } from './home-assistant.js';
 import { HomeAssistantRepository } from './home-assistant-store.js';
 import { registerHomeAssistant } from './home-assistant-api.js';
+import { HomePanel, registerHomePanel } from './home-panel.js';
 import { AgentRepository } from './agents-store.js';
 import { HermesClient } from './hermes-client.js';
 import { Agents } from './agents.js';
@@ -186,6 +188,20 @@ export function requestPath(url: string): string | null {
   }
 }
 
+/**
+ * Même objet, sans outils proposés au modèle : une fonction masquée du fork garde son
+ * fonctionnement interne, mais la conversation ne la voit plus.
+ */
+function withoutTools<T extends { tools: (...args: never[]) => unknown[] }>(target: T): T {
+  return new Proxy(target, {
+    get(object, property) {
+      if (property === 'tools') return () => [];
+      const value: unknown = Reflect.get(object, property, object);
+      return typeof value === 'function' ? value.bind(object) : value;
+    },
+  });
+}
+
 export async function createApp(
   config: AppConfig,
   options: {
@@ -206,9 +222,15 @@ export async function createApp(
     restart?: () => void;
     /** Envoi des e-mails (remplacé dans les tests, sans serveur SMTP réel). */
     mailTransport?: MailTransport;
+    /**
+     * Fonctions masquées de ce fork (voir shared/fork.ts) : leurs outils ne sont plus proposés
+     * au modèle. Fourni par server/index.ts ; absent des tests, qui gardent tout.
+     */
+    hidden?: (feature: HiddenFeature) => boolean;
   } = {},
 ) {
   const now = options.now ?? Date.now;
+  const hidden = options.hidden ?? (() => false);
   const imageGenerationToken = config.imageGenerationToken || randomBytes(32).toString('base64url');
   const logs = new DiagnosticLog({
     file:
@@ -521,9 +543,9 @@ export async function createApp(
       addons: addonRuntime,
       actions: actionExecutor,
       homeAssistant,
-      agents,
-      imageGeneration,
-      mail: mailer,
+      agents: hidden('agents') ? withoutTools(agents) : agents,
+      imageGeneration: hidden('image-generation') ? withoutTools(imageGeneration) : imageGeneration,
+      mail: hidden('mail') ? withoutTools(mailer) : mailer,
       alarms: alarmTools,
       player,
       personality: (id) => personality.get(id),
@@ -596,6 +618,10 @@ export async function createApp(
   controller.setAlarmsProjection((state) => alarms.mirrorView(state));
   alarms.onChange(() => controller.publish());
   controller.setPlayerProjection(() => player.mirrorView());
+  // Fork : panneau « Maison » (courbes et états Home Assistant).
+  const homePanel = new HomePanel(db, homeAssistant, () => controller.publish(), now, logs);
+  homeAssistant.onStateChanged = (entity) => homePanel.stateChanged(entity);
+  controller.setHomePanelProjection(() => homePanel.view());
   player.onChange(() => controller.publish());
   controller.setBrowserAudioReady(false);
   live.attach(controller);
@@ -605,11 +631,11 @@ export async function createApp(
   const memory = new PersonalMemory(
     new MemoryRepository(db, now),
     controller,
-    options.memoryExtractor ?? configuredMemoryExtractor(),
+    hidden('memory') ? null : (options.memoryExtractor ?? configuredMemoryExtractor()),
     now,
     logs,
   );
-  live.attachMemory(memory);
+  live.attachMemory(hidden('memory') ? withoutTools(memory) : memory);
   secretStore.onChange((name) => {
     const value = secretStore.get(name);
     logs.addSecret(value);
@@ -617,11 +643,12 @@ export async function createApp(
       openaiImageCreator = value ? makeImageCreator(value) : null;
       controller.setSetup({ openaiKey: !!value });
     }
-    if (name === 'CUSTOM_OPENAI_API_KEY' && !options.memoryExtractor)
+    if (name === 'CUSTOM_OPENAI_API_KEY' && !options.memoryExtractor && !hidden('memory'))
       memory.setExtractor(configuredMemoryExtractor());
     if (name === 'OPENAI_API_KEY' || name === 'MISTRAL_API_KEY' || name === 'XAI_API_KEY') {
       live.setGateway(voiceGateway());
-      if (!options.memoryExtractor) memory.setExtractor(configuredMemoryExtractor());
+      if (!options.memoryExtractor && !hidden('memory'))
+        memory.setExtractor(configuredMemoryExtractor());
       controller.setSetup({
         mistralKey: !!secretStore.get('MISTRAL_API_KEY'),
         voiceKey: !!selectedVoiceKey(),
@@ -752,7 +779,7 @@ export async function createApp(
     options.imageWorkerLauncher,
   );
   perception.useVision(vision);
-  live.attachVision(vision);
+  live.attachVision(hidden('vision') ? withoutTools(vision) : vision);
   vision.attachAppender(live);
   // Mode voix : avec la reconnaissance, caméra allumée en permanence pour reconnaître la
   // personne dès « Cornelius » ; avec la seule vision locale, allumée pendant la conversation ;
@@ -1056,6 +1083,7 @@ export async function createApp(
   });
 
   registerHomeAssistant(app, homeAssistant, requireAdmin, () => controller.homeAssistantChanged());
+  registerHomePanel(app, homePanel, requireAdmin);
   satelliteGestures.register(app, requireAdmin);
   registerAgents(app, agents, requireAdmin);
   registerScreensaver(app, screensaver, controller, requireAdmin, googlePhotos);
@@ -1436,7 +1464,8 @@ export async function createApp(
     if (!validCustomProviderSettings(request.body))
       return reply.code(400).send({ error: 'Configuration du fournisseur invalide.' });
     customProvider.set(request.body);
-    if (!options.memoryExtractor) memory.setExtractor(configuredMemoryExtractor());
+    if (!options.memoryExtractor && !hidden('memory'))
+      memory.setExtractor(configuredMemoryExtractor());
     return customProvider.view(!!customKey());
   });
   app.post(
@@ -1628,12 +1657,12 @@ export async function createApp(
       ...addonRuntime.tools(profileId),
       ...actionExecutor.tools(profileId),
       ...homeAssistant.tools(profileId !== null),
-      ...agents.tools(profileId),
-      ...imageGeneration.tools(),
-      ...mailer.tools(profileId),
+      ...(hidden('agents') ? [] : agents.tools(profileId)),
+      ...(hidden('image-generation') ? [] : imageGeneration.tools()),
+      ...(hidden('mail') ? [] : mailer.tools(profileId)),
       ...alarmTools.tools(profileId),
-      ...vision.tools(),
-      ...memory.tools(),
+      ...(hidden('vision') ? [] : vision.tools()),
+      ...(hidden('memory') ? [] : memory.tools()),
       ...(controller.isEndWordEnabled() ? [endConversationTool] : []),
     ];
     const delegationMode = controller.snapshot().state.delegationMode;
@@ -2254,6 +2283,7 @@ export async function createApp(
       : setInterval(() => {
           controller.tick();
           ambient.tick();
+          homePanel.tick();
           perception.tick();
           vision.tick();
           memory.tick();
@@ -2299,6 +2329,7 @@ export async function createApp(
     if (portableTimer) clearInterval(portableTimer);
     unsubscribe();
     ambient.dispose();
+    homePanel.dispose();
     homeAssistant.dispose();
     imageGenerationRuntime.dispose();
     imageGeneration.dispose();

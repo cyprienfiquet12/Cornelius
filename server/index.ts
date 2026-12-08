@@ -3,6 +3,7 @@ import { existsSync, openSync } from 'node:fs';
 import { createServer } from 'node:https';
 import { dirname, join } from 'node:path';
 import { createApp } from './app.js';
+import { isHidden } from '../shared/fork.js';
 import { explicitlySupervised, loadConfig } from './config.js';
 import { announceSatellites } from './discovery.js';
 import {
@@ -80,7 +81,7 @@ try {
     }
     process.exit(0);
   };
-  const { app } = await createApp(config, { restart: () => void restart() });
+  const { app } = await createApp(config, { restart: () => void restart(), hidden: isHidden });
   // HTTP sur la seule boucle locale : le navigateur de la machine, la perception et le
   // générateur d'images.
   await listenWithRetry(() => app.listen({ host: '127.0.0.1', port: config.port }));
