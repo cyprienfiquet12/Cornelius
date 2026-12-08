@@ -22,8 +22,6 @@ export const hiddenFeatures = [
   'agents',
   /** Souvenirs de chaque personne, extraits par le modèle après chaque conversation. */
   'memory',
-  /** Reconnaissance et enregistrement des visages. */
-  'face-recognition',
   /** Photos Google sur l’écran de veille. */
   'google-photos',
 ] as const;

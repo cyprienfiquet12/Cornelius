@@ -17,7 +17,6 @@ Les fonctions suivantes sont **masquées, pas supprimées** : elles disparaissen
 | Vision locale | `vision` |
 | Agents Hermes | `agents` |
 | Mémoire par personne | `memory` |
-| Reconnaissance des visages | `face-recognition` |
 | Google Photos (écran de veille) | `google-photos` |
 
 La liste se trouve dans [`shared/fork.ts`](shared/fork.ts) : pour réafficher une fonction, retirez sa ligne.
