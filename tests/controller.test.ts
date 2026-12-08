@@ -1635,6 +1635,24 @@ test('fin de parole : une réponse en cours, le son de Cornelius ou une transcri
   assert.equal(f.state().session.phase, 'closing');
 });
 
+test('fork : une réponse Localive (voice.state) retient la fin jusqu’à la fin de lecture', (t) => {
+  const f = fixture(t);
+  f.controller.setSilenceClose({ enabled: true, delayMs: 3000 });
+  f.engage();
+  const scope = f.ready();
+  assert.equal(f.controller.noteUserTranscript(scope), true);
+  // « speaking » n’arrive qu’une fois : une longue réponse n’est pas coupée par le silence.
+  assert.equal(f.controller.holdAssistantOutput(scope, true), true);
+  f.advance(20_000);
+  assert.equal(f.state().session.phase, 'ready');
+  // « listening » : la lecture est finie, le silence compte de nouveau.
+  f.controller.holdAssistantOutput(scope, false);
+  f.advance(2000);
+  assert.equal(f.state().session.phase, 'ready');
+  f.advance(1000);
+  assert.equal(f.state().session.phase, 'closing');
+});
+
 test('fin de parole : réglage validé, conservé et appliqué à une conversation déjà prête', (t) => {
   const f = fixture(t);
   f.engage();

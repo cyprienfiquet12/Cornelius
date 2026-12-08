@@ -1081,9 +1081,14 @@ export class LiveTransport implements SessionTransport {
       );
     }
     const internal = object(event);
-    if (internal.type === 'voice.interrupted') active.browserOutput?.(null);
-    if (internal.type === 'voice.turn_completed')
+    if (internal.type === 'voice.interrupted') {
+      active.browserOutput?.(null);
+      this.controller.holdAssistantOutput(active.scope, false);
+    }
+    if (internal.type === 'voice.turn_completed') {
       this.controller.setAssistantBusy(active.scope, false);
+      this.controller.holdAssistantOutput(active.scope, false);
+    }
     if (internal.type === 'voice.state') {
       // Localive : une phrase d’attente (« Je cherche ça… ») n’est pas la réponse, la demande
       // est toujours en cours : l’orbe reste sur « Je réfléchis ».
@@ -1094,6 +1099,10 @@ export class LiveTransport implements SessionTransport {
       if (phase === 'listening' || phase === 'thinking' || phase === 'speaking' || phase === 'idle')
         this.controller.setVoiceActivity(active.scope, phase, 1200);
       this.controller.setAssistantBusy(active.scope, phase === 'thinking');
+      // Fork : la réponse dure jusqu’à « listening », pas 1,2 s (voir holdAssistantOutput).
+      if (phase === 'speaking') this.controller.holdAssistantOutput(active.scope, true);
+      else if (phase === 'listening' || phase === 'idle')
+        this.controller.holdAssistantOutput(active.scope, false);
     }
     if (
       active.browserOutput &&

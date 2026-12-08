@@ -123,6 +123,8 @@ const limits = {
 // Une deuxième personne doit être vue sur deux observations consécutives (mode vie privée).
 const privacyConfirmFrames = 2;
 const voiceOutputGraceMs = 900;
+/** Fork : plafond d’une réponse Localive annoncée par voice.state, sans fin reçue. */
+const assistantHoldMs = 120_000;
 /**
  * Fermeture après la première réponse : calme à attendre une fois la réponse finie, pour qu’un
  * outil qui se termine ne ferme pas la conversation avant la suite de la réponse.
@@ -1919,6 +1921,26 @@ export class SessionController {
     );
     this.silenceSince = null;
     if (this.userTurnHeard) this.replyHeard = true;
+    return true;
+  }
+
+  /**
+   * Fork : Localive en WebRTC joue la voix sur sa piste média et n’envoie au serveur que
+   * voice.state « speaking » au début de la réponse, puis « listening » à la fin de la lecture.
+   * Sans cette retenue, la réponse comptait pour 1,2 s seulement : le silence ou la fin
+   * d’engagement coupaient Cornelius au milieu d’une phrase.
+   */
+  holdAssistantOutput(scope: Scope, held: boolean): boolean {
+    if (!this.current(scope) || this.session.phase !== 'ready') return false;
+    const now = this.now();
+    if (held) {
+      this.noteAssistantOutput(scope, now + assistantHoldMs);
+      this.assistantActiveUntil = Math.max(this.assistantActiveUntil, now + assistantHoldMs);
+      return true;
+    }
+    if (this.assistantOutputUntil !== null)
+      this.assistantOutputUntil = Math.min(this.assistantOutputUntil, now + voiceOutputGraceMs);
+    this.assistantActiveUntil = Math.min(this.assistantActiveUntil, now);
     return true;
   }
 
