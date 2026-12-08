@@ -8,6 +8,10 @@ import { AddonRuntime } from '../server/addons/runtime.js';
 import { AmbientModules } from '../server/addons/ambient.js';
 import { validateAddonDefinition } from '../server/addons/registry.js';
 import { AddonRepository, openDatabase, ProfileRepository } from '../server/storage.js';
+import { forkOptions } from '../shared/fork.js';
+
+// Fork : ces tests vérifient le comportement d’origine des informations permanentes.
+forkOptions.ambientAlwaysShown = false;
 
 function fixture(t: TestContext, definition = addon) {
   const db = openDatabase(':memory:');

@@ -23,6 +23,10 @@ import {
 } from '../shared/alarms.js';
 import type { MirrorState } from '../shared/types.js';
 import { countdown } from '../web/components/AlarmBand.js';
+import { forkOptions } from '../shared/fork.js';
+
+// Fork : ces tests vérifient le comportement d’origine des informations permanentes.
+forkOptions.ambientAlwaysShown = false;
 
 const paris = 'Europe/Paris';
 const minute = 60_000;

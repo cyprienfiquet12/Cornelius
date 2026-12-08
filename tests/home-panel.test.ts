@@ -13,6 +13,8 @@ import {
 import { HomePanel, type HomePanelSource } from '../server/home-panel.js';
 import { openDatabase } from '../server/storage.js';
 import { isHidden } from '../shared/fork.js';
+import { ambientProfile } from '../shared/ambient.js';
+import type { MirrorState } from '../shared/types.js';
 
 const HOUR = 3_600_000;
 
@@ -166,4 +168,23 @@ test('fork : fonctions abandonnées masquées, celles qu’on garde visibles', (
     assert.equal(isHidden(feature), true, feature);
   for (const feature of ['weather', 'alarms', 'home-assistant', 'clock'])
     assert.equal(isHidden(feature), false, feature);
+});
+
+test('fork : informations du foyer affichées sans personne, celles d’une personne réservées', () => {
+  const state = (presence: Partial<MirrorState['presence']>, connected = true) =>
+    ({
+      browserConnected: connected,
+      privacyMode: false,
+      activeProfile: { id: 'camille' },
+      presence: { health: 'ok', state: 'present', peopleCount: 1, people: [], ...presence },
+    }) as unknown as MirrorState;
+  const absent = state({ state: 'absent', peopleCount: 0 });
+  assert.equal(ambientProfile(absent, true), null);
+  assert.equal(ambientProfile(absent, false), undefined);
+  assert.equal(ambientProfile(state({ health: 'stale' } as never), true), null);
+  // Sans page du miroir ouverte, rien n’est collecté.
+  assert.equal(ambientProfile(state({}, false), true), undefined);
+  // La personne reconnue garde ses informations à elle.
+  const present = state({ people: [{ profileId: 'camille' }] } as never);
+  assert.equal(ambientProfile(present, true), 'camille');
 });

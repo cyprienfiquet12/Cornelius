@@ -34,3 +34,11 @@ const hidden = new Set<string>(hiddenFeatures);
 export function isHidden(feature: HiddenFeature | (string & {})): boolean {
   return hidden.has(feature);
 }
+
+/**
+ * Informations permanentes du foyer (poubelles, météo…) affichées sans arrêt, comme le panneau
+ * Maison, même quand personne n’est devant le miroir. Celles d’une personne restent réservées
+ * à sa présence. À false : comportement d’origine, rien sans quelqu’un devant le miroir
+ * (les tests d’origine le remettent ainsi).
+ */
+export const forkOptions = { ambientAlwaysShown: true };
