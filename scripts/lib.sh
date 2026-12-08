@@ -146,6 +146,11 @@ check_prerequisites() {
   fi
 }
 
+# Date de modification en secondes : stat de GNU (Linux), sinon celui de BSD (macOS).
+mtime() {
+  stat -c %Y "$1" 2>/dev/null || stat -f %m "$1"
+}
+
 # Dépendances npm complètes et à jour : outils présents, et package-lock.json inchangé depuis la
 # dernière installation réussie (npm écrit node_modules/.package-lock.json en dernier).
 dependencies_ready() {
@@ -154,7 +159,7 @@ dependencies_ready() {
     [ -e "$ROOT/node_modules/$file" ] || return 1
   done
   [ ! -f "$ROOT/package-lock.json" ] ||
-    [ "$(stat -c %Y "$ROOT/package-lock.json")" -le "$(($(stat -c %Y "$ROOT/node_modules/.package-lock.json") + 10))" ]
+    [ "$(mtime "$ROOT/package-lock.json")" -le "$(($(mtime "$ROOT/node_modules/.package-lock.json") + 10))" ]
 }
 
 # Installe les dépendances exactes (npm ci) si elles manquent, sont incomplètes ou ont changé.
