@@ -12,11 +12,15 @@ export function useFitItems(box: RefObject<HTMLElement | null>, selector: string
     const fit = () => {
       const items = [...element.querySelectorAll<HTMLElement>(selector)];
       for (const item of items) item.style.removeProperty('display');
-      for (
-        let index = items.length - 1;
-        index >= 0 && element.scrollHeight > element.clientHeight + 1;
-        index--
-      )
+      // Au demi-pixel près : la hauteur de défilement est arrondie, la position des éléments non.
+      const overflows = () => {
+        if (element.scrollHeight > element.clientHeight) return true;
+        const bottom = element.getBoundingClientRect().bottom + 0.5;
+        return items.some(
+          (item) => item.style.display !== 'none' && item.getBoundingClientRect().bottom > bottom,
+        );
+      };
+      for (let index = items.length - 1; index >= 0 && overflows(); index--)
         items[index]!.style.display = 'none';
     };
     fit();

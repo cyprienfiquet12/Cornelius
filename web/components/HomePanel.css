@@ -272,3 +272,20 @@
     overflow-wrap: break-word;
   }
 }
+
+/*
+ * Fork : en paysage, les noms des personnes détectées (en bas à gauche) ne font plus remonter
+ * l’écran. Le pied de page garde toujours la hauteur d’une rangée de noms, et les noms se
+ * posent dedans sans changer la grille : les colonnes autour de l’orbe ne bougent plus.
+ */
+@media (orientation: landscape) {
+  .mirror-footer {
+    min-height: calc(2px + 24 * var(--mirror-scale));
+  }
+  .mirror-footer > .mirror-status {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    max-width: calc(50% - var(--orb-clear) / 2);
+  }
+}
