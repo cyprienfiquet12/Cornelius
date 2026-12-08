@@ -475,6 +475,15 @@ export function Mirror({ connection }: { connection: MirrorConnection }) {
             ))}
           </section>
         )}
+        {/* Fork : en paysage, les informations permanentes passent à gauche de l’orbe, en
+            colonne, à la place de la carte principale (HomePanel.css). */}
+        {fresh && state && !mainCard && (
+          <div className="mirror-side-info">
+            <AlarmBand alarms={state.alarms} now={now} />
+            <NowPlaying player={player} context={playerContext} nowTitle={nowTitle} />
+            <AmbientModules state={state} now={now} />
+          </div>
+        )}
         {/* Fork : courbes et états Home Assistant, à la place des cartes complémentaires. */}
         {fresh && state?.homePanel && secondaryCards.length === 0 && (
           <HomePanel panel={state.homePanel} />

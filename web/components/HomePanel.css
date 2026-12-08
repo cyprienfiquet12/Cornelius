@@ -28,7 +28,7 @@
     [data-screensaver='on'],
     [data-screensaver='leaving']
   )
-  .mirror-home {
+  :is(.mirror-home, .mirror-side-info) {
   opacity: 0;
 }
 
@@ -174,5 +174,47 @@
   .home-tiles {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     column-gap: calc(28 * var(--home-scale));
+  }
+}
+
+/*
+ * Fork : informations permanentes (minuteurs, poubelles, météo…) en colonne à gauche de l’orbe
+ * en paysage, en miroir du panneau Maison à droite. Elles quittent alors le haut de l’écran ;
+ * une carte principale reprend la colonne le temps d’une conversation.
+ */
+.mirror-side-info {
+  display: none;
+}
+@media (orientation: landscape) {
+  .mirror-page:has(.mirror-side-info) .mirror-top-info {
+    display: none;
+  }
+  .mirror-side-info {
+    position: relative;
+    z-index: 1;
+    grid-area: main;
+    align-self: center;
+    justify-self: start;
+    max-height: 100%;
+    overflow: hidden;
+    width: min(100%, calc(340 * var(--mirror-scale) * 0.75));
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--mirror-gap);
+    pointer-events: none;
+    transition: opacity 0.8s ease;
+  }
+  .mirror-side-info:empty {
+    display: none;
+  }
+  .mirror-side-info .mirror-ambient {
+    flex: 0 0 auto;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .mirror-side-info .ambient-module {
+    flex: 0 0 auto;
+    width: 100%;
   }
 }
