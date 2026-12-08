@@ -12,6 +12,7 @@ import { AlarmRinging } from './AlarmRinging';
 import { AlarmBand } from './AlarmBand';
 import { NowPlaying } from './NowPlaying';
 import { HomePanel } from './HomePanel';
+import { useFitItems } from './useFitItems';
 import { usePlayer } from '../audio/player';
 import { Screensaver, type ScreensaverScene } from './Screensaver';
 import { screensaverWoken } from './screensaver-wake';
@@ -275,6 +276,9 @@ export function Mirror({ connection }: { connection: MirrorConnection }) {
   useMeasures(state, fresh, readAudio);
   // Le son joue même sous l’écran de veille : le lecteur ne dépend pas de l’affichage.
   const { player, context: playerContext, nowTitle } = usePlayer(state);
+  // Fork : colonne d’informations à gauche de l’orbe en paysage, sans élément coupé.
+  const sideInfo = useRef<HTMLDivElement>(null);
+  useFitItems(sideInfo, '.ambient-module');
   // Une conversation tenue par un satellite : le miroir reste au repos et dit seulement où.
   const satelliteName =
     fresh &&
@@ -478,7 +482,7 @@ export function Mirror({ connection }: { connection: MirrorConnection }) {
         {/* Fork : en paysage, les informations permanentes passent à gauche de l’orbe, en
             colonne, à la place de la carte principale (HomePanel.css). */}
         {fresh && state && !mainCard && (
-          <div className="mirror-side-info">
+          <div ref={sideInfo} className="mirror-side-info">
             <AlarmBand alarms={state.alarms} now={now} />
             <NowPlaying player={player} context={playerContext} nowTitle={nowTitle} />
             <AmbientModules state={state} now={now} />

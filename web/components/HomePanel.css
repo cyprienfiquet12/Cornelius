@@ -218,3 +218,56 @@
     width: 100%;
   }
 }
+
+/*
+ * Fork : paysage peu haut (téléphone couché). Courbes sur deux colonnes, plus basses et sans
+ * min/max. Ce qui ne tient pas en entier est masqué (useFitItems), jamais coupé.
+ */
+@media (orientation: landscape) and (max-height: 560px) {
+  .home-charts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: calc(10 * var(--home-scale)) calc(22 * var(--home-scale));
+  }
+  .home-charts[data-count='1'] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .home-chart-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+  }
+  .mirror-page .home-chart-value {
+    font-size: calc(20 * var(--home-scale));
+  }
+  /* Le nom du capteur passe à la ligne plutôt que d’être tronqué. */
+  .mirror-page .home-heading {
+    max-width: 100%;
+    letter-spacing: 0.02em;
+    text-transform: none;
+    font-size: calc(13 * var(--home-scale));
+    white-space: normal;
+    overflow: visible;
+    overflow-wrap: break-word;
+  }
+  .home-chart-graph {
+    height: calc(24 * var(--home-scale));
+  }
+  .mirror-page .home-chart-range {
+    display: none;
+  }
+  .mirror-home {
+    gap: calc(12 * var(--home-scale));
+  }
+  .home-tiles {
+    gap: calc(4 * var(--home-scale));
+  }
+  .home-tile {
+    font-size: calc(14 * var(--home-scale));
+  }
+  /* Le nom passe à la ligne plutôt que d’être coupé ; useFitItems retire ce qui ne tient pas. */
+  .home-tile-name {
+    white-space: normal;
+    overflow-wrap: break-word;
+  }
+}

@@ -2,9 +2,10 @@
  * Fork : panneau « Maison » du miroir. Courbes des capteurs chiffrés (température, humidité…)
  * et état des autres entités Home Assistant choisies dans l’administration.
  */
-import { memo, useId } from 'react';
+import { memo, useId, useRef } from 'react';
 import type { HomePanelChart, HomePanelTile, HomePanelView } from '../../shared/home-panel';
 import { formatValue } from '../../shared/home-panel';
+import { useFitItems } from './useFitItems';
 
 const WIDTH = 240;
 const HEIGHT = 64;
@@ -107,8 +108,11 @@ function Tile({ tile }: { tile: HomePanelTile }) {
 }
 
 export function HomePanel({ panel }: { panel: HomePanelView }) {
+  const box = useRef<HTMLElement>(null);
+  // Les pastilles puis les courbes, depuis la fin : rien n’est coupé à mi-hauteur.
+  useFitItems(box, '.home-chart, .home-tile');
   return (
-    <section className="mirror-home" aria-label="La maison">
+    <section ref={box} className="mirror-home" aria-label="La maison">
       {panel.charts.length > 0 && (
         <div className="home-charts" data-count={panel.charts.length}>
           {panel.charts.map((chart) => (
