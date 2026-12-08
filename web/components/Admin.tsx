@@ -135,7 +135,7 @@ const sections = [
   {
     id: 'camera',
     group: 'Le miroir',
-    label: isHidden('face-recognition') ? 'Caméra' : 'Caméra et reconnaissance',
+    label: isHidden('face-recognition') ? 'Caméra et présence' : 'Caméra et reconnaissance',
     description: 'La caméra du miroir, la reconnaissance des visages et le regard.',
   },
   {
