@@ -313,7 +313,10 @@ test('voix : réveil, rappel et minuteur, pour soi ou le foyer, sans doublon', (
       owner: 'moi',
       ...args,
     });
-  assert.match(tools.tools(artus.id)[0]!.description, /Nous sommes lundi 2 novembre 2026 à 09:00/u);
+  assert.match(
+    tools.tools(artus.id)[0]!.description,
+    /Nous sommes le lundi 2 novembre 2026 \(date du foyer\)/u,
+  );
 
   const weekdays = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi'];
   const alarm = set(me, { time: '07:00', days: weekdays });

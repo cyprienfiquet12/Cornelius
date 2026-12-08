@@ -100,12 +100,15 @@ export class AlarmTools {
 
   tools(profileId: string | null = null) {
     if (!this.alarms.settings().enabled) return [];
-    const now = formatNow(this.now(), this.alarms.timeZoneName());
+    // Fork : la date seule, pas l’heure. Une description qui change chaque minute oblige un
+    // modèle local à relire toutes ses consignes ; l’heure n’est pas utile ici, le serveur
+    // calcule lui-même « dans 20 minutes » et la prochaine occurrence d’une heure.
+    const now = formatNow(this.now(), this.alarms.timeZoneName()).replace(/ à \d{1,2}:\d{2}$/u, '');
     return [
       {
         name: setTool,
         description:
-          `Régler un réveil, un minuteur ou un rappel (« réveille-moi à 7 h », « mets un minuteur de 10 minutes pour les pâtes », « rappelle-moi d’appeler le garage demain à 14 h », « dans 20 minutes »). Nous sommes ${now}, heure du foyer.` +
+          `Régler un réveil, un minuteur ou un rappel (« réveille-moi à 7 h », « mets un minuteur de 10 minutes pour les pâtes », « rappelle-moi d’appeler le garage demain à 14 h », « dans 20 minutes »). Nous sommes le ${now} (date du foyer).` +
           ' kind : alarm pour un réveil à une heure, timer pour une durée, reminder pour un pense-bête avec un texte.' +
           ' time : heure locale HH:MM (« 7 h » → 07:00, « 14 h 30 » → 14:30) ; date : AAAA-MM-JJ calculée depuis la date du jour pour « demain » ou « vendredi », sinon null (la prochaine fois que l’heure arrive) ; inMinutes : délai pour « dans 20 minutes » (time et date à null) ; durationSeconds : durée d’un minuteur seulement.' +
           ' days : jours de répétition (« tous les jours », « en semaine »), vide pour une seule fois ; jamais avec une date.' +
