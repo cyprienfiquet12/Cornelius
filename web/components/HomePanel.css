@@ -220,7 +220,7 @@
 }
 
 /*
- * Fork : paysage peu haut (téléphone couché). Courbes sur deux colonnes, plus basses et sans
+ * Fork : paysage peu haut (téléphone couché). Dès trois courbes, deux colonnes ; plus basses et sans
  * min/max. Ce qui ne tient pas en entier est masqué (useFitItems), jamais coupé.
  */
 @media (orientation: landscape) and (max-height: 560px) {
@@ -229,10 +229,11 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: calc(10 * var(--home-scale)) calc(22 * var(--home-scale));
   }
-  .home-charts[data-count='1'] {
+  /* Une ou deux courbes : l’une au-dessus de l’autre, nom et valeur sur la même ligne. */
+  .home-charts:is([data-count='1'], [data-count='2']) {
     grid-template-columns: minmax(0, 1fr);
   }
-  .home-chart-header {
+  .home-charts:not([data-count='1'], [data-count='2']) .home-chart-header {
     flex-direction: column;
     align-items: flex-start;
     gap: 0;
