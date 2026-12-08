@@ -113,11 +113,17 @@ export function takePreparedMicrophone() {
   return stream;
 }
 export function microphoneConstraints(): MediaStreamConstraints {
-  const { microphone: device, noiseSuppression, autoGainControl } = audioPreferences();
+  const {
+    microphone: device,
+    noiseSuppression,
+    autoGainControl,
+    echoCancellation,
+  } = audioPreferences();
   return {
     audio: {
-      // Toujours active : GPT-Live écoute pendant qu’il parle et compte sur l’écho retiré ici.
-      echoCancellation: true,
+      // Active par défaut : GPT-Live écoute pendant qu’il parle et compte sur l’écho retiré ici.
+      // Fork : se coupe dans l’administration (enceinte Bluetooth sous Android).
+      echoCancellation,
       noiseSuppression,
       autoGainControl,
       channelCount: 1,

@@ -37,7 +37,17 @@ const fields = [
 ] as const;
 
 // GPT-Live n’a aucun réglage d’écoute : seuls les traitements du navigateur se choisissent.
+// Fork : l’annulation d’écho aussi, pour une enceinte Bluetooth sous Android.
 const processing = [
+  {
+    // Fork : réglage ajouté pour essayer une enceinte Bluetooth sous Android.
+    key: 'echoCancellation',
+    label: 'Annulation d’écho du navigateur',
+    detail:
+      'Retire du micro la voix de Cornelius qui revient par le haut-parleur. Sous Android, elle fait passer l’appareil en mode « appel » et garde le son sur son haut-parleur : coupez-la pour essayer une enceinte Bluetooth. Sans elle, Cornelius peut s’entendre et se couper lui-même : baissez le volume ou éloignez l’enceinte du micro.',
+    on: 'Annulation d’écho du navigateur : activée.',
+    off: 'Annulation d’écho du navigateur : désactivée.',
+  },
   {
     key: 'noiseSuppression',
     label: 'Réduction du bruit du navigateur',
@@ -363,8 +373,8 @@ export function AudioDevices({
         )}
         <p className="text-xs text-muted-foreground">
           Le microphone n’est allumé que le temps de la vérification ou du test. L’annulation d’écho
-          reste toujours active ; elle retire mieux le son quand les haut-parleurs sont la sortie
-          par défaut du système, à distance du micro et pas tournés vers lui.
+          retire mieux le son quand les haut-parleurs sont la sortie par défaut du système, à
+          distance du micro et pas tournés vers lui.
         </p>
       </CardContent>
     </Card>
