@@ -34,12 +34,27 @@ Réglage : **Administration → Affichage du miroir → Panneau Maison**, une fo
 
 L’historique est lu dans Home Assistant (`history/history_during_period`), relu toutes les 15 minutes et complété en direct par les changements d’état.
 
+### Affichage permanent et paysage
+
+- **Informations du foyer toujours affichées** (poubelles, météo, minuteurs communs), même sans personne devant le miroir ; celles d’une personne restent réservées à sa présence. Réglage `forkOptions.ambientAlwaysShown` dans [`shared/fork.ts`](shared/fork.ts).
+- **Paysage** : les informations passent en colonne à gauche de l’orbe, le panneau Maison à droite. Une carte de conversation reprend la colonne de gauche le temps de la réponse.
+- **Téléphone couché** : panneau Maison compact (deux colonnes dès trois courbes). Ce qui ne tient pas en entier est masqué depuis la fin, jamais coupé (`web/components/useFitItems.ts`) : les courbes et pastilles importantes vont en haut de la liste.
+- Les noms des personnes détectées ne font plus remonter l’écran : le pied de page leur garde une rangée.
+
+### Modèle local (Localive)
+
+- La description de l’outil des réveils ne porte que la date, pas l’heure : le texte envoyé au modèle ne change plus chaque minute, et llama.cpp garde ses consignes en cache.
+- Une réponse vocale de Localive (WebRTC) retient la fin de conversation jusqu’à la fin de sa lecture : elle n’est plus coupée au milieu d’une phrase.
+- **Micro et haut-parleurs → Annulation d’écho du navigateur** se coupe : sous Android, elle met l’appareil en mode « appel », qui garde le son sur son haut-parleur.
+- La reconnaissance des visages est réactivée.
+
 ## Fichiers propres au fork
 
 - `shared/fork.ts` : liste des fonctions masquées.
 - `shared/home-panel.ts`, `server/home-panel.ts` : données et serveur du panneau Maison (table `fork_home_panel`).
 - `web/components/HomePanel.tsx`, `web/components/HomePanel.css` : affichage sur le miroir.
 - `web/components/admin/HomePanelSettings.tsx` : réglages dans l’administration.
+- `web/components/useFitItems.ts` : rien de coupé dans les colonnes du paysage.
 - `tests/home-panel.test.ts` : tests du panneau et du masquage.
 
 Les autres fichiers ne changent qu’à quelques lignes, marquées « Fork ».
@@ -54,5 +69,5 @@ git merge upstream/main
 
 ## Prochaines étapes
 
-1. Converser avec un modèle local via **Localive** (Voix et modèles → fournisseur OpenAI → serveur compatible, `http://127.0.0.1:8787/v1`), en commençant par Qwen3-4B-Instruct.
-2. Adapter Localive à macOS (transcription, routeur d’outils).
+1. Alléger les consignes envoyées au modèle local (mémoire, bus, web encore mentionnés).
+2. Localive sur Mac : `[decision] dedicated = false` dans `localive.toml` (un seul serveur, deux emplacements de cache).
